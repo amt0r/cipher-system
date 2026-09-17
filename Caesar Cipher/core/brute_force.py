@@ -12,9 +12,10 @@ class BruteForceResult:
 
 class BruteForceAttacker:
     def attack(self, ciphertext: str) -> list[BruteForceResult]:
-        results = []
-        for key in range(1, MAX_KEY + 1):
-            cipher = CaesarCipher(key)
-            decrypted = cipher.decrypt(ciphertext)
-            results.append(BruteForceResult(key=key, decrypted_text=decrypted))
-        return results
+        return [
+            BruteForceResult(
+                key=key,
+                decrypted_text=CaesarCipher(key).decrypt(ciphertext)
+            )
+            for key in range(1, MAX_KEY + 1)
+        ]

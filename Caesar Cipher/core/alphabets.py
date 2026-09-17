@@ -9,12 +9,3 @@ ALPHABETS = [
 ]
 
 MAX_KEY = max(len(ENGLISH_UPPER), len(UKRAINIAN_UPPER)) - 1
-
-
-def find_alphabet(char: str) -> tuple[str, int] | None:
-    for upper, lower in ALPHABETS:
-        if char in upper:
-            return upper, upper.index(char)
-        if char in lower:
-            return lower, lower.index(char)
-    return None

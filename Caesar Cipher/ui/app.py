@@ -106,14 +106,10 @@ class App(ctk.CTk):
             messagebox.showerror("Error", str(e))
 
     def on_print(self) -> None:
-        text = self._editor.get_text()
-        if not text:
-            messagebox.showwarning("Warning", "Nothing to print")
-            return
         try:
-            self._file_service.print_text(text)
+            self._file_service.print_text(self._editor.get_text())
         except Exception as e:
-            messagebox.showerror("Print Error", str(e))
+            messagebox.showerror("Error", str(e))
 
     def on_encrypt(self) -> None:
         self._process_text(encrypt=True)
@@ -123,11 +119,7 @@ class App(ctk.CTk):
 
     def _process_text(self, encrypt: bool) -> None:
         text = self._editor.get_text()
-        operation = "encrypt" if encrypt else "decrypt"
-        if not text:
-            messagebox.showwarning("Warning", f"No text to {operation}")
-            return
-        key = self._ask_key(operation.capitalize())
+        key = self._ask_key("Encrypt" if encrypt else "Decrypt")
         if key is None:
             return
         try:
@@ -136,7 +128,8 @@ class App(ctk.CTk):
             else:
                 result = self._cipher_service.decrypt_text(text, key)
             self._editor.set_text(result)
-            self._editor.set_status(f"{operation.capitalize()}ed with key {key}")
+            operation = "Encrypted" if encrypt else "Decrypted"
+            self._editor.set_status(f"{operation} with key {key}")
         except (ValueError, TypeError) as e:
             messagebox.showerror("Validation Error", str(e))
 
@@ -147,11 +140,10 @@ class App(ctk.CTk):
         self._process_binary(encrypt=False)
 
     def _process_binary(self, encrypt: bool) -> None:
-        operation = "encrypt" if encrypt else "decrypt"
         if self._binary_data is None:
             messagebox.showwarning("Warning", "No binary file loaded")
             return
-        key = self._ask_key(f"{operation.capitalize()} Binary")
+        key = self._ask_key("Encrypt Binary" if encrypt else "Decrypt Binary")
         if key is None:
             return
         try:
@@ -163,21 +155,20 @@ class App(ctk.CTk):
                 self._binary_data = self._cipher_service.decrypt_binary(
                     self._binary_data, key
                 )
+            operation = "encrypted" if encrypt else "decrypted"
             self._editor.clear()
-            self._editor.set_status(f"Binary {operation}ed with key {key}")
+            self._editor.set_status(f"Binary {operation} with key {key}")
         except (ValueError, TypeError) as e:
             messagebox.showerror("Validation Error", str(e))
 
     def on_brute_force(self) -> None:
-        text = self._editor.get_text()
-        if not text:
-            messagebox.showwarning("Warning", "No text for brute force attack")
-            return
         try:
-            results = self._cipher_service.brute_force_attack(text)
+            results = self._cipher_service.brute_force_attack(
+                self._editor.get_text()
+            )
             BruteForceDialog(self, results)
         except ValueError as e:
-            messagebox.showerror("Error", str(e))
+            messagebox.showerror("Validation Error", str(e))
 
     def on_about(self) -> None:
         AboutDialog(self)

@@ -1,13 +1,15 @@
 import customtkinter as ctk
 
 from core.brute_force import BruteForceResult
+from core.validators import KeyValidator
 
+from core.alphabets import MAX_KEY
 
 class KeyDialog(ctk.CTkToplevel):
     def __init__(self, master, title: str = "Enter Key"):
         super().__init__(master)
         self.title(title)
-        self.geometry("300x160")
+        self.geometry("250x100")
         self.resizable(False, False)
         self.transient(master)
         self.grab_set()
@@ -19,7 +21,7 @@ class KeyDialog(ctk.CTkToplevel):
     def _build(self) -> None:
         ctk.CTkLabel(
             self,
-            text="Enter cipher key (1–32):",
+            text=f"Enter cipher key (1-{MAX_KEY}):",
             font=ctk.CTkFont(size=14),
         ).pack(pady=(20, 10))
 
@@ -33,12 +35,35 @@ class KeyDialog(ctk.CTkToplevel):
         self.after(150, self._entry.focus_set)
         self._entry.bind("<Return>", lambda _: self._on_ok())
 
+        self._error_label = ctk.CTkLabel(
+            self,
+            text="",
+            text_color="#FF6B6B",
+            font=ctk.CTkFont(size=12),
+            height=20,
+        )
+        self._error_label.pack(pady=(4, 0))
+
+        btn_frame = ctk.CTkFrame(self, fg_color="transparent")
+        btn_frame.pack(pady=8)
+
 
     def _on_ok(self) -> None:
+        raw = self._entry.get().strip()
+        if not raw:
+            self._error_label.configure(text="Please enter a key")
+            return
         try:
-            self._result = int(self._entry.get().strip())
+            key = int(raw)
         except ValueError:
-            self._result = None
+            self._error_label.configure(text="Key must be an integer")
+            return
+        try:
+            KeyValidator.validate(key)
+        except (ValueError, TypeError) as e:
+            self._error_label.configure(text=str(e))
+            return
+        self._result = key
         self.destroy()
 
     @property
