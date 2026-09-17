@@ -70,6 +70,9 @@ class AboutDialog(ctk.CTkToplevel):
 
         self._build()
 
+        self.bind("<Escape>", lambda event: self.destroy())
+        self.bind("<Return>", lambda event: self.destroy())
+
     def _build(self) -> None:
         ctk.CTkLabel(
             self,
