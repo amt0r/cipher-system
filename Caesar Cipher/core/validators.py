@@ -3,7 +3,7 @@ from core.alphabets import MAX_KEY
 
 class KeyValidator:
     @staticmethod
-    def validate_str(raw: str) -> int:
+    def validate_str(raw: str, max_key: int) -> int:
         cleaned = raw.strip()
         if not cleaned:
             raise ValueError("Please enter a key")
@@ -12,8 +12,8 @@ class KeyValidator:
         except ValueError:
             raise ValueError("Key must be an integer")
             
-        if key < 1 or key > MAX_KEY:
-            raise ValueError(f"Key must be between 1 and {MAX_KEY}")
+        if key < 1 or key > max_key:
+            raise ValueError(f"Key must be between 1 and {max_key}")
             
         return key
 

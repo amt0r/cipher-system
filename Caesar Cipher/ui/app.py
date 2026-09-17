@@ -8,6 +8,8 @@ from ui.dialogs import AboutDialog, BruteForceDialog, KeyDialog
 from ui.editor import Editor
 from ui.menu_bar import MenuBar
 
+from core.alphabets import MAX_KEY, MAX_BINARY_KEY
+
 
 class App(ctk.CTk):
     def __init__(self):
@@ -128,7 +130,7 @@ class App(ctk.CTk):
 
     def _process_text(self, encrypt: bool) -> None:
         text = self._editor.get_text()
-        key = self._ask_key("Encrypt" if encrypt else "Decrypt")
+        key = self._ask_key("Encrypt" if encrypt else "Decrypt", MAX_KEY)
         if key is None:
             return
         try:
@@ -146,7 +148,7 @@ class App(ctk.CTk):
         if self._binary_data is None:
             messagebox.showwarning("Warning", "No binary file loaded")
             return
-        key = self._ask_key("Encrypt Binary" if encrypt else "Decrypt Binary")
+        key = self._ask_key("Encrypt Binary" if encrypt else "Decrypt Binary", MAX_BINARY_KEY)
         if key is None:
             return
         try:
@@ -179,6 +181,6 @@ class App(ctk.CTk):
     def on_exit(self) -> None:
         self.destroy()
 
-    def _ask_key(self, operation: str) -> int | None:
-        dialog = KeyDialog(self, title=f"{operation} - Enter Key")
+    def _ask_key(self, operation: str, max_key: int) -> int | None:
+        dialog = KeyDialog(self, title=f"{operation} - Enter Key", max_key=max_key)
         return dialog.result

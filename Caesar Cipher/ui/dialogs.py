@@ -3,11 +3,10 @@ import customtkinter as ctk
 from core.brute_force import BruteForceResult
 from core.validators import KeyValidator
 
-from core.alphabets import MAX_KEY
-
 class KeyDialog(ctk.CTkToplevel):
-    def __init__(self, master, title: str = "Enter Key"):
+    def __init__(self, master, title: str, max_key: int):
         super().__init__(master)
+        self._max_key = max_key
         self.title(title)
         self.geometry("250x150")
         self.resizable(False, False)
@@ -21,7 +20,7 @@ class KeyDialog(ctk.CTkToplevel):
     def _build(self) -> None:
         ctk.CTkLabel(
             self,
-            text=f"Enter cipher key (1-{MAX_KEY}):",
+            text=f"Enter cipher key (1-{self._max_key}):",
             font=ctk.CTkFont(size=14),
         ).pack(pady=(20, 10))
 
@@ -50,7 +49,7 @@ class KeyDialog(ctk.CTkToplevel):
 
     def _on_ok(self) -> None:
         try:
-            self._result = KeyValidator.validate_str(self._entry.get())
+            self._result = KeyValidator.validate_str(self._entry.get(), self._max_key)
             self.destroy()
         except ValueError as e:
             self._error_label.configure(text=str(e))
