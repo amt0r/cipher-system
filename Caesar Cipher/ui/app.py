@@ -115,10 +115,16 @@ class App(ctk.CTk):
             messagebox.showerror("Error", str(e))
 
     def on_encrypt(self) -> None:
-        self._process_text(encrypt=True)
+        if self._binary_data is not None:
+            self._process_binary(encrypt=True)
+        else:
+            self._process_text(encrypt=True)
 
     def on_decrypt(self) -> None:
-        self._process_text(encrypt=False)
+        if self._binary_data is not None:
+            self._process_binary(encrypt=False)
+        else:
+            self._process_text(encrypt=False)
 
     def _process_text(self, encrypt: bool) -> None:
         text = self._editor.get_text()
@@ -135,12 +141,6 @@ class App(ctk.CTk):
             self._editor.set_status(f"{operation} with key {key}")
         except (ValueError, TypeError) as e:
             messagebox.showerror("Validation Error", str(e))
-
-    def on_encrypt_binary(self) -> None:
-        self._process_binary(encrypt=True)
-
-    def on_decrypt_binary(self) -> None:
-        self._process_binary(encrypt=False)
 
     def _process_binary(self, encrypt: bool) -> None:
         if self._binary_data is None:

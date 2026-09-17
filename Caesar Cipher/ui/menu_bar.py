@@ -25,11 +25,8 @@ class MenuBar:
 
     def _build_cipher_menu(self, cb) -> None:
         menu = tk.Menu(self._menu, tearoff=0)
-        menu.add_command(label="Encrypt Text", command=cb.on_encrypt)
-        menu.add_command(label="Decrypt Text", command=cb.on_decrypt)
-        menu.add_separator()
-        menu.add_command(label="Encrypt Binary File", command=cb.on_encrypt_binary)
-        menu.add_command(label="Decrypt Binary File", command=cb.on_decrypt_binary)
+        menu.add_command(label="Encrypt", command=cb.on_encrypt)
+        menu.add_command(label="Decrypt", command=cb.on_decrypt)
         menu.add_separator()
         menu.add_command(label="Brute Force Attack", command=cb.on_brute_force)
         self._menu.add_cascade(label="Cipher", menu=menu)
