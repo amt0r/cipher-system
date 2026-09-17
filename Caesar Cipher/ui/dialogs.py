@@ -9,7 +9,7 @@ class KeyDialog(ctk.CTkToplevel):
     def __init__(self, master, title: str = "Enter Key"):
         super().__init__(master)
         self.title(title)
-        self.geometry("250x100")
+        self.geometry("250x150")
         self.resizable(False, False)
         self.transient(master)
         self.grab_set()
@@ -49,22 +49,11 @@ class KeyDialog(ctk.CTkToplevel):
 
 
     def _on_ok(self) -> None:
-        raw = self._entry.get().strip()
-        if not raw:
-            self._error_label.configure(text="Please enter a key")
-            return
         try:
-            key = int(raw)
-        except ValueError:
-            self._error_label.configure(text="Key must be an integer")
-            return
-        try:
-            KeyValidator.validate(key)
-        except (ValueError, TypeError) as e:
+            self._result = KeyValidator.validate_str(self._entry.get())
+            self.destroy()
+        except ValueError as e:
             self._error_label.configure(text=str(e))
-            return
-        self._result = key
-        self.destroy()
 
     @property
     def result(self) -> int | None:

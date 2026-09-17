@@ -30,6 +30,7 @@ class App(ctk.CTk):
 
     def on_new(self) -> None:
         self._editor.clear()
+        self._editor.set_editable(True)
         self._current_path = None
         self._binary_data = None
         self._editor.set_status("New file")
@@ -43,6 +44,7 @@ class App(ctk.CTk):
         try:
             content = self._file_service.read_text(path)
             self._editor.set_text(content)
+            self._editor.set_editable(True)
             self._current_path = path
             self._binary_data = None
             self._editor.set_status(f"Opened: {path}")
@@ -58,6 +60,7 @@ class App(ctk.CTk):
         try:
             self._binary_data = self._file_service.read_binary(path)
             self._current_path = path
+            self._editor.set_editable(False)
             self._editor.clear()
             self._editor.set_status(f"Binary loaded: {path}")
         except Exception as e:

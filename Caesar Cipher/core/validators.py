@@ -3,11 +3,19 @@ from core.alphabets import MAX_KEY
 
 class KeyValidator:
     @staticmethod
-    def validate(key: int) -> None:
-        if not isinstance(key, int):
-            raise TypeError(f"Key must be an integer, got {type(key).__name__}")
+    def validate_str(raw: str) -> int:
+        cleaned = raw.strip()
+        if not cleaned:
+            raise ValueError("Please enter a key")
+        try:
+            key = int(cleaned)
+        except ValueError:
+            raise ValueError("Key must be an integer")
+            
         if key < 1 or key > MAX_KEY:
             raise ValueError(f"Key must be between 1 and {MAX_KEY}")
+            
+        return key
 
 
 class DataValidator:

@@ -47,3 +47,7 @@ class Editor(ctk.CTkFrame):
 
     def set_status(self, text: str) -> None:
         self._status_bar.configure(text=text)
+
+    def set_editable(self, enabled: bool) -> None:
+        state = "normal" if enabled else "disabled"
+        self._textbox.configure(state=state)
