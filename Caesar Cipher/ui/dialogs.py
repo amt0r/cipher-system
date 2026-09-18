@@ -17,6 +17,9 @@ class KeyDialog(ctk.CTkToplevel):
         self._build()
         self.wait_window()
 
+        self.bind("<Escape>", lambda event: self.destroy())
+        self.bind("<Return>", lambda event: self.destroy())
+
     def _build(self) -> None:
         ctk.CTkLabel(
             self,
@@ -108,6 +111,9 @@ class BruteForceDialog(ctk.CTkToplevel):
         self.grab_set()
 
         self._build(results)
+
+        self.bind("<Escape>", lambda event: self.destroy())
+        self.bind("<Return>", lambda event: self.destroy())
 
     def _build(self, results: list[BruteForceResult]) -> None:
         ctk.CTkLabel(

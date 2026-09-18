@@ -1,6 +1,7 @@
 from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
+import tkinter as tk
 
 from services.cipher_service import CipherService
 from services.file_service import FileService
@@ -22,6 +23,9 @@ class App(ctk.CTk):
         self._cipher_service = CipherService()
         self._current_path: str | None = None
         self._binary_data: bytes | None = None
+
+        self.wm_iconbitmap()
+        self.iconphoto(False, tk.PhotoImage(file="caesar.png"))
 
         self._build_ui()
 
