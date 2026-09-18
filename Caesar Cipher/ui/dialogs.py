@@ -15,10 +15,9 @@ class KeyDialog(ctk.CTkToplevel):
 
         self._result: int | None = None
         self._build()
+        self.bind("<Escape>", lambda event: self.destroy())
         self.wait_window()
 
-        self.bind("<Escape>", lambda event: self.destroy())
-        self.bind("<Return>", lambda event: self.destroy())
 
     def _build(self) -> None:
         ctk.CTkLabel(
@@ -36,6 +35,7 @@ class KeyDialog(ctk.CTkToplevel):
         self._entry.pack()
         self.after(150, self._entry.focus_set)
         self._entry.bind("<Return>", lambda _: self._on_ok())
+        self._entry.bind("<Escape>", lambda event: self.destroy())
 
         self._error_label = ctk.CTkLabel(
             self,
