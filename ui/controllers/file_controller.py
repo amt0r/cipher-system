@@ -36,6 +36,7 @@ class FileController:
             messagebox.showerror("Error", str(e))
 
     def on_open_binary(self) -> None:
+        self._editor.set_editable(True)
         path = filedialog.askopenfilename(filetypes=[("All Files", "*.*")])
         if not path:
             return
