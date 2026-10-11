@@ -1,9 +1,11 @@
 import customtkinter as ctk
 
+from services.book_service import BookService
 from services.caesar_service import CaesarService
 from services.file_service import FileService
 from services.trithemius_service import TrithemiusService
 from ui.app_state import AppState
+from ui.controllers.book_controller import BookController
 from ui.controllers.caesar_controller import CaesarController
 from ui.controllers.file_controller import FileController
 from ui.controllers.trithemius_controller import TrithemiusController
@@ -24,6 +26,7 @@ class App(ctk.CTk):
         self._file_service = FileService()
         self._caesar_service = CaesarService()
         self._trithemius_service = TrithemiusService()
+        self._book_service = BookService()
         
         self._build_ui()
 
@@ -34,12 +37,14 @@ class App(ctk.CTk):
         self._file_ctrl = FileController(self, self._editor, self._state, self._file_service)
         self._caesar_ctrl = CaesarController(self, self._editor, self._state, self._caesar_service)
         self._trithemius_ctrl = TrithemiusController(self, self._editor, self._state, self._trithemius_service)
+        self._book_ctrl = BookController(self, self._editor, self._state, self._book_service)
 
         MenuBar(
             root=self,
             file_ctrl=self._file_ctrl,
             caesar_ctrl=self._caesar_ctrl,
             trithemius_ctrl=self._trithemius_ctrl,
+            book_ctrl=self._book_ctrl,
             on_about=self._on_about,
             on_exit=self._on_exit,
         )

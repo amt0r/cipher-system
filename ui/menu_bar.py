@@ -3,13 +3,14 @@ import tkinter as tk
 
 class MenuBar:
     def __init__(
-        self, root: tk.Tk, file_ctrl, caesar_ctrl, trithemius_ctrl, on_about, on_exit
+        self, root: tk.Tk, file_ctrl, caesar_ctrl, trithemius_ctrl, book_ctrl, on_about, on_exit
     ):
         self._root = root
         self._menu = tk.Menu(root)
         self._build_file_menu(file_ctrl, on_exit)
         self._build_caesar_menu(caesar_ctrl)
         self._build_trithemius_menu(trithemius_ctrl)
+        self._build_book_menu(book_ctrl)
         self._build_help_menu(on_about)
         root.config(menu=self._menu)
 
@@ -103,6 +104,15 @@ class MenuBar:
         )
 
         self._menu.add_cascade(label="Trithemius Cipher", menu=menu)
+
+
+    def _build_book_menu(self, cb) -> None:
+        menu = tk.Menu(self._menu, tearoff=0)
+
+        menu.add_command(label="Encrypt", command=cb.on_encrypt)
+        menu.add_command(label="Decrypt", command=cb.on_decrypt)
+
+        self._menu.add_cascade(label="Book Cipher", menu=menu)
 
 
     def _build_help_menu(self, on_about) -> None:

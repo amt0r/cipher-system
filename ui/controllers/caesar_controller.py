@@ -1,9 +1,7 @@
-from tkinter import messagebox
-
 from core.alphabets import MAX_BINARY_KEY, MAX_KEY
 from services.caesar_service import CaesarService
 from ui.app_state import AppState
-from ui.controllers.base_cipher_controller import BaseCipherController
+from ui.controllers.base_cipher_controller import BaseCipherController, safe_cipher_action
 from ui.dialogs import BruteForceDialog, KeyDialog
 from ui.editor import Editor
 
@@ -20,7 +18,7 @@ class CaesarController(BaseCipherController):
         self._process(encrypt=False)
 
     def _process(self, encrypt: bool) -> None:
-        is_binary = self._state.binary_data is not None
+        is_binary = self._state.is_binary
         op = "Encrypted" if encrypt else "Decrypted"
         
         if is_binary:
@@ -42,12 +40,12 @@ class CaesarController(BaseCipherController):
                 status_msg=f"Caesar: {op} with key {key}",
             )
 
+    @safe_cipher_action
     def on_brute_force(self) -> None:
-        try:
-            results = self._service.brute_force_attack(self._editor.get_text())
-            BruteForceDialog(self._master, results)
-        except ValueError as e:
-            messagebox.showerror("Validation Error", str(e))
+        if self._state.is_binary:
+            raise ValueError("Brute force attack does not support binary files")
+        results = self._service.brute_force_attack(self._editor.get_text())
+        BruteForceDialog(self._master, results)
 
     def _ask_key(self, title: str, max_key: int) -> int | None:
         dialog = KeyDialog(

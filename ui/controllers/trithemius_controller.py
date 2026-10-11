@@ -1,5 +1,3 @@
-from tkinter import messagebox
-
 from core.trithemius import TrithemiusKeyMode
 from services.trithemius_service import TrithemiusService
 from ui.app_state import AppState
@@ -37,9 +35,13 @@ class TrithemiusController(BaseCipherController):
         self._process(TrithemiusKeyMode.KEYWORD, encrypt=False)
 
     def _process(self, mode: TrithemiusKeyMode, encrypt: bool) -> None:
-        is_binary = self._state.binary_data is not None
-        key = self._ask_key(mode)
+        is_binary = self._state.is_binary
+        action = "Encrypt" if encrypt else "Decrypt"
         op = "Encrypted" if encrypt else "Decrypted"
+        mode_name = mode.value.capitalize()
+        binary_suffix = " Binary" if is_binary else ""
+        title = f"Trithemius {mode_name} {action}{binary_suffix}"
+        key = self._ask_key(title, mode)
 
         if is_binary:
             self._run_binary_cipher(
@@ -61,11 +63,11 @@ class TrithemiusController(BaseCipherController):
     def on_attack(self) -> None:
         KnownPlaintextAttackDialog(self._master, self._service.run_all_attacks)
 
-    def _ask_key(self, mode: TrithemiusKeyMode):
+    def _ask_key(self, title: str, mode: TrithemiusKeyMode):
         if mode == TrithemiusKeyMode.LINEAR:
-            dialog = TrithemiusLinearKeyDialog(self._master)
+            dialog = TrithemiusLinearKeyDialog(self._master, title=title)
         elif mode == TrithemiusKeyMode.QUADRATIC:
-            dialog = TrithemiusQuadraticKeyDialog(self._master)
+            dialog = TrithemiusQuadraticKeyDialog(self._master, title=title)
         else:
-            dialog = TrithemiusKeywordDialog(self._master)
+            dialog = TrithemiusKeywordDialog(self._master, title=title)
         return dialog.result

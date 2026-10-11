@@ -6,14 +6,20 @@ from ui.app_state import AppState
 from ui.editor import Editor
 
 
-def safe_cipher_action(func: Callable) -> Callable:
-    @wraps(func)
-    def wrapper(self, *args, **kwargs):
-        try:
-            return func(self, *args, **kwargs)
-        except (ValueError, TypeError) as e:
-            messagebox.showerror("Validation Error", str(e))
-    return wrapper
+def safe_action(error_title: str = "Error", error_types: tuple = (Exception,)) -> Callable:
+    def decorator(func: Callable) -> Callable:
+        @wraps(func)
+        def wrapper(self, *args, **kwargs):
+            try:
+                return func(self, *args, **kwargs)
+            except error_types as e:
+                messagebox.showerror(error_title, str(e))
+        return wrapper
+    return decorator
+
+
+safe_cipher_action = safe_action(error_title="Validation Error", error_types=(ValueError, TypeError))
+safe_file_action = safe_action(error_title="File Error", error_types=(Exception,))
 
 
 class BaseCipherController:

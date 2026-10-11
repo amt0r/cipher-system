@@ -54,3 +54,41 @@ class DataValidator:
     def validate_bytes(data: bytes) -> None:
         if not data:
             raise ValueError("Data must not be empty")
+
+
+class BookCipherValidator:
+    @staticmethod
+    def validate_poem(raw: str) -> str:
+        cleaned = raw.strip()
+        if not cleaned:
+            raise ValueError("Poem (key) must not be empty")
+        letters = [ch for ch in cleaned if ch.isalpha()]
+        if not letters:
+            raise ValueError("Poem must contain at least one letter")
+        return cleaned
+
+    @staticmethod
+    def validate_ciphertext(raw: str) -> str:
+        import re
+        cleaned = raw.strip()
+        if not cleaned:
+            raise ValueError("Ciphertext must not be empty")
+        if not re.search(r'\d{1,2}/\d{1,2}', cleaned):
+            raise ValueError(
+                "Ciphertext does not contain valid coordinates "
+                "(expected format: R/C, R/C, ...)"
+            )
+        return cleaned
+
+    @staticmethod
+    def validate_cols(raw: str) -> int:
+        cleaned = raw.strip()
+        if not cleaned:
+            raise ValueError("Grid columns must not be empty")
+        try:
+            cols = int(cleaned)
+        except ValueError:
+            raise ValueError("Grid columns must be an integer")
+        if cols < 1 or cols > 99:
+            raise ValueError("Grid columns must be between 1 and 99")
+        return cols

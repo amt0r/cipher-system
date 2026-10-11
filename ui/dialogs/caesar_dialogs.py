@@ -3,6 +3,7 @@ import customtkinter as ctk
 from core.caesar import BruteForceResult
 from core.validators import KeyValidator
 from ui.base_dialog import BaseDialog, BaseInputDialog
+from ui.inputs import AppEntry, AppTextArea
 
 
 class KeyDialog(BaseInputDialog):
@@ -17,16 +18,14 @@ class KeyDialog(BaseInputDialog):
             font=ctk.CTkFont(size=14, weight="bold"),
         ).pack(pady=(20, 10))
 
-        self._entry = ctk.CTkEntry(
-            self, width=100, justify="center", font=ctk.CTkFont(size=14)
-        )
+        self._entry = AppEntry(self, width=100)
         self._entry.pack()
         self.after(150, self._entry.focus_set)
         self._add_error_label()
 
     def _on_submit(self) -> None:
         try:
-            self._result = KeyValidator.validate_str(self._entry.get(), self._max_key)
+            self._result = KeyValidator.validate_str(self._entry.get_clean(), self._max_key)
             self.destroy()
         except ValueError as e:
             self._show_error(str(e))
@@ -49,14 +48,10 @@ class BruteForceDialog(BaseDialog):
             font=ctk.CTkFont(size=16, weight="bold"),
         ).pack(pady=(15, 10))
 
-        textbox = ctk.CTkTextbox(
-            self,
-            wrap="word",
-            font=ctk.CTkFont(family="Consolas", size=13),
-        )
+        textbox = AppTextArea(self, font_size=13)
         textbox.pack(fill="both", expand=True, padx=15, pady=(0, 10))
 
         for r in results:
-            textbox.insert("end", f"Key {r.key}\t {r.decrypted_text}\n")
+            textbox.append_text(f"Key {r.key}\t {r.decrypted_text}\n")
 
-        textbox.configure(state="disabled")
+        textbox.set_editable(False)

@@ -7,6 +7,7 @@ import customtkinter as ctk
 from core.trithemius import TrithemiusKey, TrithemiusKeyMode
 from core.validators import TrithemiusKeyValidator
 from ui.base_dialog import BaseDialog, BaseInputDialog
+from ui.inputs import AppEntry, AppTextArea
 from ui.theme import Colors
 
 
@@ -14,6 +15,9 @@ class _CoefficientsKeyDialog(BaseInputDialog):
     _FORMULA: str
     _COEFFICIENTS: tuple[str, ...]
     _MODE: TrithemiusKeyMode
+
+    def __init__(self, master, title: str, geometry: str):
+        super().__init__(master, title=title, geometry=geometry)
 
     def _build(self) -> None:
         ctk.CTkLabel(
@@ -25,12 +29,12 @@ class _CoefficientsKeyDialog(BaseInputDialog):
         frame = ctk.CTkFrame(self, fg_color="transparent")
         frame.pack(pady=5)
 
-        self._entries: dict[str, ctk.CTkEntry] = {}
+        self._entries: dict[str, AppEntry] = {}
         for row, name in enumerate(self._COEFFICIENTS):
             ctk.CTkLabel(frame, text=f"{name}:", font=ctk.CTkFont(size=14)).grid(
                 row=row, column=0, padx=5, pady=5,
             )
-            entry = ctk.CTkEntry(frame, width=80, justify="center")
+            entry = AppEntry(frame, width=80)
             entry.grid(row=row, column=1, padx=5, pady=5)
             self._entries[name.lower()] = entry
 
@@ -41,7 +45,7 @@ class _CoefficientsKeyDialog(BaseInputDialog):
     def _on_submit(self) -> None:
         try:
             values = {
-                name: TrithemiusKeyValidator.validate_int(entry.get(), name.upper())
+                name: TrithemiusKeyValidator.validate_int(entry.get_clean(), name.upper())
                 for name, entry in self._entries.items()
             }
             self._result = TrithemiusKey(self._MODE, **values)
@@ -55,8 +59,8 @@ class TrithemiusLinearKeyDialog(_CoefficientsKeyDialog):
     _COEFFICIENTS = ("A", "B")
     _MODE = TrithemiusKeyMode.LINEAR
 
-    def __init__(self, master):
-        super().__init__(master, title="Trithemius Linear Key", geometry="300x200")
+    def __init__(self, master, title: str = "Trithemius Linear Key"):
+        super().__init__(master, title=title, geometry="300x200")
 
 
 class TrithemiusQuadraticKeyDialog(_CoefficientsKeyDialog):
@@ -64,13 +68,13 @@ class TrithemiusQuadraticKeyDialog(_CoefficientsKeyDialog):
     _COEFFICIENTS = ("A", "B", "C")
     _MODE = TrithemiusKeyMode.QUADRATIC
 
-    def __init__(self, master):
-        super().__init__(master, title="Trithemius Quadratic Key", geometry="300x240")
+    def __init__(self, master, title: str = "Trithemius Quadratic Key"):
+        super().__init__(master, title=title, geometry="300x240")
 
 
 class TrithemiusKeywordDialog(BaseInputDialog):
-    def __init__(self, master):
-        super().__init__(master, title="Trithemius Keyword", geometry="350x160")
+    def __init__(self, master, title: str = "Trithemius Keyword"):
+        super().__init__(master, title=title, geometry="350x160")
 
     def _build(self) -> None:
         ctk.CTkLabel(
@@ -79,51 +83,42 @@ class TrithemiusKeywordDialog(BaseInputDialog):
             font=ctk.CTkFont(size=14, weight="bold"),
         ).pack(pady=(20, 10))
 
-        self._entry = ctk.CTkEntry(
-            self, width=250, justify="center", font=ctk.CTkFont(size=14)
-        )
+        self._entry = AppEntry(self, width=250)
         self._entry.pack()
         self.after(150, self._entry.focus_set)
         self._add_error_label()
 
     def _on_submit(self) -> None:
         try:
-            keyword = TrithemiusKeyValidator.validate_keyword(self._entry.get())
+            keyword = TrithemiusKeyValidator.validate_keyword(self._entry.get_clean())
             self._result = TrithemiusKey(TrithemiusKeyMode.KEYWORD, keyword=keyword)
             self.destroy()
         except ValueError as e:
             self._show_error(str(e))
 
 
-class KnownPlaintextAttackDialog(BaseDialog):
-    def __init__(self, master, on_attack: Callable):
+class KnownPlaintextAttackDialog(BaseInputDialog):
+    def __init__(self, master, on_attack: Callable, title: str = "Known-Plaintext Attack"):
+        self._on_attack_cb = on_attack
         super().__init__(
             master,
-            title="Known-Plaintext Attack",
+            title=title,
             geometry="620x520",
             resizable=True,
         )
-        self._on_attack_cb = on_attack
-        self._build()
 
     def _build(self) -> None:
         ctk.CTkLabel(self, text="Known Plaintext:", font=ctk.CTkFont(size=14)).pack(
             pady=(10, 5), padx=15, anchor="w"
         )
-        self._plaintext = ctk.CTkTextbox(
-            self, height=100, font=ctk.CTkFont(family="Consolas", size=13),
-        )
+        self._plaintext = AppTextArea(self, height=100, font_size=13)
         self._plaintext.pack(fill="x", padx=15)
 
         ctk.CTkLabel(self, text="Ciphertext:", font=ctk.CTkFont(size=14)).pack(
             pady=(10, 5), padx=15, anchor="w"
         )
-        self._ciphertext = ctk.CTkTextbox(
-            self, height=100, font=ctk.CTkFont(family="Consolas", size=13),
-        )
+        self._ciphertext = AppTextArea(self, height=100, font_size=13)
         self._ciphertext.pack(fill="x", padx=15)
-
-        ctk.CTkButton(self, text="Run Attack", command=self._on_attack).pack(pady=12)
 
         ctk.CTkLabel(self, text="Results:", font=ctk.CTkFont(size=14)).pack(
             pady=(5, 4), padx=15, anchor="w"
@@ -154,9 +149,9 @@ class KnownPlaintextAttackDialog(BaseDialog):
             lbl.pack(side="left", fill="x", expand=True)
             self._result_labels[name.lower()] = lbl
 
-    def _on_attack(self) -> None:
-        plaintext = self._plaintext.get("0.0", "end").strip()
-        ciphertext = self._ciphertext.get("0.0", "end").strip()
+    def _on_submit(self) -> None:
+        plaintext = self._plaintext.get_text()
+        ciphertext = self._ciphertext.get_text()
 
         for lbl in self._result_labels.values():
             lbl.configure(text="—", text_color=lbl.cget("text_color"))
@@ -188,4 +183,6 @@ class KnownPlaintextAttackDialog(BaseDialog):
     def _set_result(self, name: str, text: str, *, success: bool) -> None:
         color = Colors.SUCCESS if success else Colors.ERROR
         self._result_labels[name].configure(text=text, text_color=color)
+
+    _on_attack = _on_submit
 

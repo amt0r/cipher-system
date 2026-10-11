@@ -34,8 +34,8 @@ class BaseDialog(ctk.CTkToplevel):
 
 
 class BaseInputDialog(BaseDialog):
-    def __init__(self, master, *, title: str, geometry: str):
-        super().__init__(master, title=title, geometry=geometry)
+    def __init__(self, master, *, title: str, geometry: str, resizable: bool = False):
+        super().__init__(master, title=title, geometry=geometry, resizable=resizable)
         self._build()
         self.bind("<Return>", lambda e: self._on_submit())
         self.wait_window()
